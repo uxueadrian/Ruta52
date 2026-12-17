@@ -11,7 +11,7 @@ export const CTA_HISTORIA = '¡Esperen próximas rutas!'
 export const CUENTA_HISTORIA = '@ruta52.oficial'
 
 /** Brand logo asset (same-origin) drawn at the top of every exported story. */
-const LOGO_HISTORIA = '/logo.webp'
+const LOGO_HISTORIA = '/logo.png'
 
 /** Display font stacks: real branding fonts with system fallbacks. */
 const FUENTE_NOMBRE = "'Montserrat', 'Segoe UI', system-ui, sans-serif"

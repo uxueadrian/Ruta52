@@ -55,7 +55,7 @@ export default function PanelExcursiones({ excursiones, onImagenFondo, onError }
             >
               {conFoto ? <div className="panel-excursiones__velo" aria-hidden="true" /> : null}
               <div className="panel-excursiones__contenido">
-                <img src="/logo.webp" alt="Ruta 52" className="panel-excursiones__logo" />
+                <img src="/logo.png" alt="Ruta 52" className="panel-excursiones__logo" />
                 <h3 className="panel-excursiones__nombre">{excursion.nombre}</h3>
                 {ocupacion.configurada ? (
                   <div

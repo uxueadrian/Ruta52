@@ -106,7 +106,7 @@ describe('PanelExcursiones', () => {
 
   it('muestra el logo de la marca en cada tarjeta', () => {
     const html = salida([excursion({ nombre: 'Chichina' })])
-    expect(html).toContain('logo.webp')
+    expect(html).toContain('logo.png')
     expect(html).toContain('panel-excursiones__logo')
   })
 
