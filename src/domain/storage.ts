@@ -104,6 +104,10 @@ function sanearPasajero(bruto: unknown, contexto: string): Pasajero {
     // so the passenger falls back to the excursion's anticipoRequerido. An
     // explicit 0 survives, meaning a passenger with no anticipo at all.
     anticipoPersonal: leerMonto(bruto.anticipoPersonal),
+    // Planning-only date the owner expects to collect the anticipo. Kept only
+    // when it is a valid ISO date; anything else (old backups, garbage) is
+    // dropped so the field stays omitted.
+    ...(esFechaValida(bruto.fechaAnticipoEstimada) ? { fechaAnticipoEstimada: bruto.fechaAnticipoEstimada } : {}),
     abonos,
   }
 }

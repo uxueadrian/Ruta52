@@ -20,6 +20,12 @@ export interface Pasajero {
    * stipulated one; 0 means this passenger has no anticipo at all.
    */
   anticipoPersonal: number | null
+  /**
+   * Estimated date (ISO YYYY-MM-DD) when this passenger would give their
+   * anticipo. Pure planning data for the owner: nothing else reads it.
+   * Omitted or empty means "not set yet".
+   */
+  fechaAnticipoEstimada?: string
   abonos: Abono[]
 }
 

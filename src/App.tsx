@@ -125,7 +125,9 @@ function App({ vistaInicial = 'panel' as Vista }: { vistaInicial?: Vista } = {})
 
   function editarPasajero(
     id: string,
-    parte: Partial<Pick<Pasajero, 'nombre' | 'telefono' | 'lugarAbordaje' | 'montoTotal' | 'anticipoPersonal'>>,
+    parte: Partial<
+      Pick<Pasajero, 'nombre' | 'telefono' | 'lugarAbordaje' | 'montoTotal' | 'anticipoPersonal' | 'fechaAnticipoEstimada'>
+    >,
   ): void {
     conExcursion(activa.id, (e) => ({
       ...e,

@@ -10,7 +10,9 @@ interface Props {
   hoy: string
   onEditar(
     id: string,
-    parte: Partial<Pick<Pasajero, 'nombre' | 'telefono' | 'lugarAbordaje' | 'montoTotal' | 'anticipoPersonal'>>,
+    parte: Partial<
+      Pick<Pasajero, 'nombre' | 'telefono' | 'lugarAbordaje' | 'montoTotal' | 'anticipoPersonal' | 'fechaAnticipoEstimada'>
+    >,
   ): void
   onEliminar(id: string): void
   onAbono(pasajeroId: string, monto: number, fecha: string): void
@@ -125,6 +127,7 @@ export default function PasajerosTable({
             <th scope="col">Nombre completo</th>
             <th scope="col">Teléfono / WhatsApp</th>
             <th scope="col">Lugar de abordaje</th>
+            <th scope="col">Anticipo estimado</th>
             <th scope="col" className="celda-num">
               Total a pagar
             </th>
@@ -183,6 +186,17 @@ export default function PasajerosTable({
                       placeholder={vacia ? 'Lugar de abordaje' : undefined}
                       aria-label={`Lugar de abordaje del pasajero ${numero}`}
                       onChange={(ev) => onEditar(p.id, { lugarAbordaje: ev.target.value })}
+                    />
+                  </td>
+                  <td>
+                    <input
+                      className="campo__control"
+                      type="date"
+                      value={p.fechaAnticipoEstimada ?? ''}
+                      aria-label={`Fecha estimada de anticipo del pasajero ${numero}`}
+                      onChange={(ev) =>
+                        onEditar(p.id, { fechaAnticipoEstimada: ev.target.value === '' ? undefined : ev.target.value })
+                      }
                     />
                   </td>
                   <td className="celda-num">
@@ -274,7 +288,7 @@ export default function PasajerosTable({
 
                 {editorDeId === p.id ? (
                   <tr className="fila-editor">
-                    <td colSpan={10}>
+                    <td colSpan={11}>
                       <div className="editor-abono">
                         <div className="campo">
                           <label className="campo__etiqueta" htmlFor={`monto-abono-${p.id}`}>
@@ -331,7 +345,7 @@ export default function PasajerosTable({
 
                 {porEliminarId === p.id ? (
                   <tr className="fila-editor">
-                    <td colSpan={10}>
+                    <td colSpan={11}>
                       <div className="confirmacion" role="alert" aria-label="Confirmar eliminación de pasajero">
                         <p className="confirmacion__texto">
                           ¿Eliminar a &laquo;{p.nombre}&raquo; y {plural(p.abonos.length, 'su abono', 'sus abonos')}?
@@ -357,7 +371,7 @@ export default function PasajerosTable({
                 ) : null}
                 {porAbonarId === p.id ? (
                   <tr className="fila-editor">
-                    <td colSpan={10}>
+                    <td colSpan={11}>
                       <div className="confirmacion" role="alert" aria-label="Confirmar abono a próxima excursión">
                         <div className="confirmacion__contenido">
                           <p className="confirmacion__texto">

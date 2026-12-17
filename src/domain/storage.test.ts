@@ -239,6 +239,28 @@ describe('sanear', () => {
     expect(dano.anticipoPersonal).toBeNull()
   })
 
+  it('keeps a valid fechaAnticipoEstimada and drops anything else', () => {
+    const estado = sanear({
+      excursiones: [
+        {
+          nombre: 'Chichina',
+          precioPorPersona: 500,
+          pasajeros: [
+            { nombre: 'Ana', fechaAnticipoEstimada: '2026-04-01', abonos: [] },
+            { nombre: 'Beto', fechaAnticipoEstimada: '01/04/2026', abonos: [] },
+            { nombre: 'Caro', fechaAnticipoEstimada: 42, abonos: [] },
+            { nombre: 'Dano', abonos: [] },
+          ],
+        },
+      ],
+    })
+    const [ana, beto, caro, dano] = estado.excursiones[0].pasajeros
+    expect(ana.fechaAnticipoEstimada).toBe('2026-04-01')
+    expect(beto).not.toHaveProperty('fechaAnticipoEstimada')
+    expect(caro).not.toHaveProperty('fechaAnticipoEstimada')
+    expect(dano).not.toHaveProperty('fechaAnticipoEstimada')
+  })
+
   it('replaces a dangling activaId with the first excursion id', () => {
     const estado = sanear({ ...RESPALDO, activaId: 'no-existe' })
     expect(estado.activaId).toBe('e1')
