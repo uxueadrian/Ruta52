@@ -104,6 +104,12 @@ describe('PanelExcursiones', () => {
     expect(html).toContain('Quitar foto')
   })
 
+  it('muestra el logo de la marca en cada tarjeta', () => {
+    const html = salida([excursion({ nombre: 'Chichina' })])
+    expect(html).toContain('logo.webp')
+    expect(html).toContain('panel-excursiones__logo')
+  })
+
   it('muestra el boton "Descargar historia", el llamado a la accion y la cuenta en cada tarjeta', () => {
     const html = salida([excursion({ nombre: 'Chichina' })])
     expect(html).toContain('Descargar historia')

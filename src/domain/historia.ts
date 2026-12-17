@@ -10,6 +10,9 @@ export const CTA_HISTORIA = '¡Esperen próximas rutas!'
 /** Official Instagram handle shown on every story card and export. */
 export const CUENTA_HISTORIA = '@ruta52.oficial'
 
+/** Brand logo asset (same-origin) drawn at the top of every exported story. */
+const LOGO_HISTORIA = '/logo.webp'
+
 /** Display font stacks: real branding fonts with system fallbacks. */
 const FUENTE_NOMBRE = "'Montserrat', 'Segoe UI', system-ui, sans-serif"
 const FUENTE_SOLD = "'Bebas Neue', 'Arial Narrow', sans-serif"
@@ -123,9 +126,29 @@ export async function descargarHistoria(excursion: { nombre: string; imagenFondo
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
 
+  // Brand logo centered at the top, on top of the dark overlay so it stays
+  // legible over photos. Non-fatal: if the asset fails to load the story is
+  // exported without it (the layout gap below remains, harmlessly).
+  let logo: HTMLImageElement | null = null
+  try {
+    logo = await cargarImagen(LOGO_HISTORIA)
+  } catch {
+    logo = null
+  }
+  if (logo) {
+    const anchoLogo = 300
+    const natural = logo.naturalWidth > 0 ? logo.naturalWidth : logo.width
+    const naturalAlto = logo.naturalHeight > 0 ? logo.naturalHeight : logo.height
+    if (natural > 0 && naturalAlto > 0) {
+      const altoLogo = Math.round(anchoLogo * (naturalAlto / natural))
+      ctx.drawImage(logo, (HISTORIA_ANCHO - anchoLogo) / 2, 90, anchoLogo, altoLogo)
+    }
+  }
+
   // Small purple accent bar introducing the excursion name (brand highlight).
+  // Placed below the logo block so nothing overlaps.
   ctx.fillStyle = '#a855f7'
-  ctx.fillRect((HISTORIA_ANCHO - 120) / 2, 146, 120, 8)
+  ctx.fillRect((HISTORIA_ANCHO - 120) / 2, 460, 120, 8)
 
   // Excursion name near the top: uppercase Montserrat 800, word-wrapped and
   // measured so the widest line is proportionally shrunk into the safe area.
@@ -138,7 +161,7 @@ export async function descargarHistoria(excursion: { nombre: string; imagenFondo
     tamanoNombre = Math.max(48, Math.floor(tamanoNombre * (ANCHO_UTIL / anchoMasLargo)))
     ctx.font = `800 ${tamanoNombre}px ${FUENTE_NOMBRE}`
   }
-  let yNombre = 220
+  let yNombre = 530
   for (const linea of lineasNombre) {
     ctx.fillText(linea, HISTORIA_ANCHO / 2, yNombre)
     yNombre += 110

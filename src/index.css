@@ -1129,6 +1129,18 @@ p {
   background-color: var(--morado);
 }
 
+/* Brand logo at the top of every card: screen blend makes its black
+   background disappear over the darkened backdrop (card gradient or photo
+   under the velo), leaving just the white + purple wordmark. */
+.panel-excursiones__logo {
+  display: block;
+  width: 96px;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 8px;
+  mix-blend-mode: screen;
+}
+
 .panel-excursiones__conteo {
   margin: 0;
   color: #ffffff;
