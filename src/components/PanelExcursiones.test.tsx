@@ -34,11 +34,12 @@ function salida(excursiones: Excursion[]): string {
 }
 
 describe('PanelExcursiones', () => {
-  it('muestra el nombre y la ocupacion de cada excursion', () => {
+  it('muestra el nombre y la barra sin exponer la ocupacion numerica', () => {
     const html = salida([excursion({ nombre: 'Chichina', capacidadTransporte: 3, pasajeros: [pasajero('Ana'), pasajero('Beto')] })])
     expect(html).toContain('Chichina')
-    expect(html).toContain('2 / 3 lugares')
-    expect(html).toContain('Disponibles: 1')
+    expect(html).toContain('progressbar')
+    expect(html).not.toContain('lugares')
+    expect(html).not.toContain('Disponibles')
   })
 
   it('muestra SOLD OUT cuando el transporte esta lleno', () => {
@@ -103,9 +104,10 @@ describe('PanelExcursiones', () => {
     expect(html).toContain('Quitar foto')
   })
 
-  it('muestra el boton "Descargar historia" y el llamado a la accion en cada tarjeta', () => {
+  it('muestra el boton "Descargar historia", el llamado a la accion y la cuenta en cada tarjeta', () => {
     const html = salida([excursion({ nombre: 'Chichina' })])
     expect(html).toContain('Descargar historia')
     expect(html).toContain('¡Esperen próximas rutas!')
+    expect(html).toContain('@ruta52.oficial')
   })
 })

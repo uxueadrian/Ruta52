@@ -1074,6 +1074,8 @@ p {
   border: 1px solid var(--morado-oscuro);
   border-radius: var(--radio);
   box-shadow: 0 0 1.2rem rgba(123, 47, 247, 0.35);
+  /* Branding display font for the whole panel; SOLD OUT overrides below. */
+  font-family: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
 }
 
 .panel-excursiones__rejilla {
@@ -1103,18 +1105,32 @@ p {
   overflow: hidden;
 }
 
+/* Prominent excursion name: bold uppercase Montserrat with a small purple
+   accent bar underneath, mirroring the canvas export. */
 .panel-excursiones__nombre {
   margin: 0;
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--morado-claro);
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-align: center;
+  color: #ffffff;
   overflow-wrap: anywhere;
+}
+
+.panel-excursiones__nombre::after {
+  content: '';
+  display: block;
+  width: 48px;
+  height: 4px;
+  margin: 0.4rem auto 0;
+  border-radius: 999px;
+  background-color: var(--morado);
 }
 
 .panel-excursiones__conteo {
   margin: 0;
-  font-size: 0.95rem;
-  font-variant-numeric: tabular-nums;
   color: #ffffff;
 }
 
@@ -1144,12 +1160,13 @@ p {
   margin: 0;
   align-self: center;
   text-align: center;
-  font-size: clamp(2.4rem, 5vw, 3.4rem);
-  font-weight: 900;
-  letter-spacing: 0.12em;
+  font-family: 'Bebas Neue', 'Arial Narrow', sans-serif;
+  font-size: clamp(3rem, 6vw, 4.2rem);
+  font-weight: 400;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #ffffff;
-  line-height: 1.15;
+  line-height: 1;
   text-shadow: 0 0 0.5rem rgba(168, 85, 247, 0.9), 0 0 1.4rem rgba(123, 47, 247, 0.7);
 }
 
@@ -1185,8 +1202,18 @@ p {
   margin: 0;
   text-align: center;
   font-size: 0.95rem;
-  font-weight: 500;
+  font-weight: 600;
   color: #d8b4fe;
+}
+
+/* Brand Instagram handle closing every story card. */
+.panel-excursiones__cuenta {
+  margin: 0;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.75);
 }
 
 .panel-excursiones__acciones {

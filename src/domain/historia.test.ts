@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CTA_HISTORIA, HISTORIA_ALTO, HISTORIA_ANCHO, envolverTexto } from './historia'
+import { CTA_HISTORIA, CUENTA_HISTORIA, HISTORIA_ALTO, HISTORIA_ANCHO, envolverTexto } from './historia'
 
 describe('envolverTexto', () => {
   it('devuelve una linea vacia para texto vacio', () => {
@@ -47,5 +47,9 @@ describe('constantes de la historia', () => {
 
   it('expone el texto del llamado a la accion', () => {
     expect(CTA_HISTORIA).toBe('¡Esperen próximas rutas!')
+  })
+
+  it('expone la cuenta de Instagram de la marca', () => {
+    expect(CUENTA_HISTORIA).toBe('@ruta52.oficial')
   })
 })

@@ -7,7 +7,15 @@ export const HISTORIA_ALTO = 1920
 /** Call to action drawn on every exported story. */
 export const CTA_HISTORIA = '¡Esperen próximas rutas!'
 
-const FUENTE = "'Segoe UI', system-ui, sans-serif"
+/** Official Instagram handle shown on every story card and export. */
+export const CUENTA_HISTORIA = '@ruta52.oficial'
+
+/** Display font stacks: real branding fonts with system fallbacks. */
+const FUENTE_NOMBRE = "'Montserrat', 'Segoe UI', system-ui, sans-serif"
+const FUENTE_SOLD = "'Bebas Neue', 'Arial Narrow', sans-serif"
+
+/** Safe horizontal area for every text block on the 1080px-wide canvas. */
+const ANCHO_UTIL = HISTORIA_ANCHO - 120
 
 /**
  * Word-wraps a string into lines of at most `maxCaracteres` characters.
@@ -49,13 +57,36 @@ function cargarImagen(fuente: string): Promise<HTMLImageElement> {
 }
 
 /**
+ * Preloads the exact display fonts the canvas will use (Bebas Neue for SOLD
+ * OUT, Montserrat for the name, CTA and handle). Best-effort: any failure is
+ * swallowed so the download always proceeds with the system-font fallback
+ * instead of blocking or crashing.
+ */
+async function cargarFuentes(): Promise<void> {
+  try {
+    await Promise.all([
+      document.fonts.load('300px "Bebas Neue"'),
+      document.fonts.load('800 96px Montserrat'),
+      document.fonts.load('600 54px Montserrat'),
+      document.fonts.load('700 44px Montserrat'),
+    ])
+    await document.fonts.ready
+  } catch {
+    // Non-fatal: the fallback stacks in FUENTE_NOMBRE/FUENTE_SOLD still render.
+  }
+}
+
+/**
  * Renders the Instagram story for an excursion on a 1080x1920 canvas and
  * triggers a PNG download. The story shows ONLY: photo background, excursion
- * name, a giant SOLD OUT and the call to action — never occupancy numbers,
- * progress bars or any counter. All canvas work happens at call time so this
- * module stays safe to import in a Node test environment.
+ * name with a purple accent bar, a giant SOLD OUT, the call to action and the
+ * brand Instagram handle — never occupancy numbers, progress bars or any
+ * counter. Display fonts are preloaded first (non-fatal). All canvas work
+ * happens at call time so this module stays safe to import in a Node test
+ * environment.
  */
 export async function descargarHistoria(excursion: { nombre: string; imagenFondo?: string }): Promise<void> {
+  await cargarFuentes()
   const lienzo = document.createElement('canvas')
   lienzo.width = HISTORIA_ANCHO
   lienzo.height = HISTORIA_ALTO
@@ -92,28 +123,39 @@ export async function descargarHistoria(excursion: { nombre: string; imagenFondo
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
 
-  // Excursion name near the top, word-wrapped so it never leaves the canvas.
+  // Small purple accent bar introducing the excursion name (brand highlight).
+  ctx.fillStyle = '#a855f7'
+  ctx.fillRect((HISTORIA_ANCHO - 120) / 2, 146, 120, 8)
+
+  // Excursion name near the top: uppercase Montserrat 800, word-wrapped and
+  // measured so the widest line is proportionally shrunk into the safe area.
   ctx.fillStyle = '#ffffff'
-  ctx.font = `bold 72px ${FUENTE}`
-  const lineasNombre = envolverTexto(excursion.nombre, 20)
-  let yNombre = 180
+  let tamanoNombre = 96
+  ctx.font = `800 ${tamanoNombre}px ${FUENTE_NOMBRE}`
+  const lineasNombre = envolverTexto(excursion.nombre.toUpperCase(), 14)
+  const anchoMasLargo = lineasNombre.reduce((maximo, linea) => Math.max(maximo, ctx.measureText(linea).width), 0)
+  if (anchoMasLargo > ANCHO_UTIL) {
+    tamanoNombre = Math.max(48, Math.floor(tamanoNombre * (ANCHO_UTIL / anchoMasLargo)))
+    ctx.font = `800 ${tamanoNombre}px ${FUENTE_NOMBRE}`
+  }
+  let yNombre = 220
   for (const linea of lineasNombre) {
     ctx.fillText(linea, HISTORIA_ANCHO / 2, yNombre)
-    yNombre += 88
+    yNombre += 110
   }
 
-  // Giant plain SOLD OUT centered in the middle: white text with a purple
-  // glow, letter-spacing simulated with spaces, NO box or background rect.
-  // The letters are measured and the font shrunk to fit if needed. Always
-  // drawn: the owner downloads the story exactly when the trip is sold out.
+  // Giant plain SOLD OUT centered in the middle: white Bebas Neue with a
+  // purple glow, letter-spacing simulated with spaces, NO box or background
+  // rect. The letters are measured and the font shrunk to fit if needed.
+  // Always drawn: the owner downloads the story exactly when the trip is
+  // sold out.
   const textoSold = 'S O L D   O U T'
-  const anchoMaximo = HISTORIA_ANCHO - 120
-  let tamanoSold = 200
-  ctx.font = `bold ${tamanoSold}px ${FUENTE}`
+  let tamanoSold = 300
+  ctx.font = `${tamanoSold}px ${FUENTE_SOLD}`
   const anchoSold = ctx.measureText(textoSold).width
-  if (anchoSold > anchoMaximo) {
-    tamanoSold = Math.floor(tamanoSold * (anchoMaximo / anchoSold))
-    ctx.font = `bold ${tamanoSold}px ${FUENTE}`
+  if (anchoSold > ANCHO_UTIL) {
+    tamanoSold = Math.floor(tamanoSold * (ANCHO_UTIL / anchoSold))
+    ctx.font = `${tamanoSold}px ${FUENTE_SOLD}`
   }
   ctx.save()
   ctx.shadowColor = '#a855f7'
@@ -125,8 +167,13 @@ export async function descargarHistoria(excursion: { nombre: string; imagenFondo
 
   // Call to action in the lower area.
   ctx.fillStyle = '#d8b4fe'
-  ctx.font = `600 52px ${FUENTE}`
-  ctx.fillText(CTA_HISTORIA, HISTORIA_ANCHO / 2, 1650)
+  ctx.font = `600 54px ${FUENTE_NOMBRE}`
+  ctx.fillText(CTA_HISTORIA, HISTORIA_ANCHO / 2, 1600)
+
+  // Brand Instagram handle near the bottom edge.
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.85)'
+  ctx.font = `700 44px ${FUENTE_NOMBRE}`
+  ctx.fillText(CUENTA_HISTORIA, HISTORIA_ANCHO / 2, 1800)
 
   // Export as PNG and trigger the download, then release the object URL.
   let blob: Blob | null = null

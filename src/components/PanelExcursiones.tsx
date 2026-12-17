@@ -1,7 +1,7 @@
 import { type ChangeEvent } from 'react'
 import { ocupacionDe } from '../domain/metrics'
 import { reducirImagen } from '../domain/imagen'
-import { CTA_HISTORIA, descargarHistoria } from '../domain/historia'
+import { CTA_HISTORIA, CUENTA_HISTORIA, descargarHistoria } from '../domain/historia'
 import type { Excursion } from '../domain/types'
 
 interface Props {
@@ -57,20 +57,15 @@ export default function PanelExcursiones({ excursiones, onImagenFondo, onError }
               <div className="panel-excursiones__contenido">
                 <h3 className="panel-excursiones__nombre">{excursion.nombre}</h3>
                 {ocupacion.configurada ? (
-                  <>
-                    <p className="panel-excursiones__conteo">
-                      {ocupacion.ocupados} / {ocupacion.capacidad} lugares · Disponibles: {ocupacion.disponibles}
-                    </p>
-                    <div
-                      className="panel-excursiones__barra"
-                      role="progressbar"
-                      aria-valuemin={0}
-                      aria-valuemax={ocupacion.capacidad}
-                      aria-valuenow={ocupacion.ocupados}
-                    >
-                      <div className="panel-excursiones__barra__relleno" style={{ width: `${porcentaje}%` }} />
-                    </div>
-                  </>
+                  <div
+                    className="panel-excursiones__barra"
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={ocupacion.capacidad}
+                    aria-valuenow={ocupacion.ocupados}
+                  >
+                    <div className="panel-excursiones__barra__relleno" style={{ width: `${porcentaje}%` }} />
+                  </div>
                 ) : (
                   <p className="panel-excursiones__conteo panel-excursiones__conteo--vacio">Cupo sin configurar</p>
                 )}
@@ -84,6 +79,7 @@ export default function PanelExcursiones({ excursiones, onImagenFondo, onError }
                   </p>
                 ) : null}
                 <p className="panel-excursiones__cta">{CTA_HISTORIA}</p>
+                <p className="panel-excursiones__cuenta">{CUENTA_HISTORIA}</p>
                 <div className="panel-excursiones__acciones">
                   <label className="panel-excursiones__accion panel-excursiones__accion--mini">
                     {conFoto ? 'Cambiar foto' : 'Cargar foto'}
