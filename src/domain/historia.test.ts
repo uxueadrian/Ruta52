@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { CTA_HISTORIA, CUENTA_HISTORIA, HISTORIA_ALTO, HISTORIA_ANCHO, envolverTexto } from './historia'
+import {
+  CTA_HISTORIA,
+  CUENTA_HISTORIA,
+  HISTORIA_ALTO,
+  HISTORIA_ANCHO,
+  envolverTexto,
+  escalarTitulo,
+} from './historia'
 
 describe('envolverTexto', () => {
   it('devuelve una linea vacia para texto vacio', () => {
@@ -36,6 +43,54 @@ describe('envolverTexto', () => {
 
   it('colapsa espacios multiples y recorta bordes', () => {
     expect(envolverTexto('  ruta   magica  ', 20)).toEqual(['ruta magica'])
+  })
+})
+
+describe('escalarTitulo', () => {
+  // Layout bounds mirrored from historia.ts: the name block starts at y 530
+  // and must end above the vertically centered SOLD OUT (y 960 minus margin).
+  const INICIO_TITULO = 530
+  const ESPACIO_TITULO = HISTORIA_ALTO / 2 - 180 - INICIO_TITULO
+
+  it('mantiene el tamano maximo para un nombre corto de una linea', () => {
+    const titulo = escalarTitulo('Chichina')
+    expect(titulo.lineas).toEqual(['CHICHINA'])
+    expect(titulo.tamanio).toBe(96)
+    expect(titulo.paso).toBe(110)
+  })
+
+  it('reduce el tamano y envuelve en mas lineas un nombre largo', () => {
+    const titulo = escalarTitulo('Excursión al Cañón del Sumidero')
+    expect(titulo.tamanio).toBeLessThan(96)
+    expect(titulo.lineas.length).toBeGreaterThan(1)
+    for (const linea of titulo.lineas) {
+      expect(linea.length).toBeLessThanOrEqual(20)
+    }
+    expect(titulo.lineas.length * titulo.paso).toBeLessThanOrEqual(ESPACIO_TITULO)
+  })
+
+  it('nunca devuelve un bloque que invada el SOLD OUT, ni siquiera con un nombre absurdo', () => {
+    const nombreAbsurdo = Array.from({ length: 24 }, (_, i) => `palabra${i} larguisima`).join(' ')
+    const titulo = escalarTitulo(nombreAbsurdo)
+    expect(titulo.tamanio).toBeGreaterThanOrEqual(40)
+    expect(titulo.lineas.length * titulo.paso).toBeLessThanOrEqual(ESPACIO_TITULO)
+    expect(titulo.lineas.length).toBeLessThanOrEqual(Math.floor(ESPACIO_TITULO / titulo.paso))
+    expect(INICIO_TITULO + titulo.lineas.length * titulo.paso).toBeLessThan(HISTORIA_ALTO / 2 - 180)
+  })
+
+  it('marca el recorte con puntos suspensivos cuando el nombre no cabe ni al minimo', () => {
+    const nombreAbsurdo = Array.from({ length: 40 }, (_, i) => `palabra${i}`).join(' ')
+    const titulo = escalarTitulo(nombreAbsurdo)
+    expect(titulo.tamanio).toBe(40)
+    const ultima = titulo.lineas[titulo.lineas.length - 1]
+    expect(ultima.endsWith('…')).toBe(true)
+  })
+
+  it('maneja un nombre vacio sin romper el layout', () => {
+    const titulo = escalarTitulo('')
+    expect(titulo.lineas).toEqual([''])
+    expect(titulo.tamanio).toBe(96)
+    expect(titulo.lineas.length * titulo.paso).toBeLessThanOrEqual(ESPACIO_TITULO)
   })
 })
 

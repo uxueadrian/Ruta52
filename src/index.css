@@ -1099,17 +1099,23 @@ p {
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
-  /* Instagram story format: vertical 9:16 preview per excursion. */
+  /* Instagram story format: vertical 9:16 is the preferred proportion, but
+     the card grows with its content — no max height may ever clip the name. */
   aspect-ratio: 9 / 16;
-  max-height: 640px;
-  overflow: hidden;
+}
+
+/* Narrow phones: cards go full-width so the story layout keeps breathing room. */
+@media (max-width: 400px) {
+  .panel-excursiones__rejilla {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Prominent excursion name: bold uppercase Montserrat with a small purple
    accent bar underneath, mirroring the canvas export. */
 .panel-excursiones__nombre {
   margin: 0;
-  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -1117,6 +1123,7 @@ p {
   text-align: center;
   color: #ffffff;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .panel-excursiones__nombre::after {

@@ -20,6 +20,57 @@ const FUENTE_SOLD = "'Bebas Neue', 'Arial Narrow', sans-serif"
 /** Safe horizontal area for every text block on the 1080px-wide canvas. */
 const ANCHO_UTIL = HISTORIA_ANCHO - 120
 
+/** Title layout bounds: starts at this Y and must end above the centered SOLD OUT. */
+const Y_TITULO = 530
+const TOPE_TITULO = HISTORIA_ALTO / 2 - 180
+const ESPACIO_TITULO = TOPE_TITULO - Y_TITULO
+
+/** Title font-size range and line-step at the largest size. */
+const TAMANO_TITULO_MAXIMO = 96
+const TAMANO_TITULO_MINIMO = 40
+const PASO_TITULO_MAXIMO = 110
+
+/** Conservative average glyph advance for Montserrat 800 uppercase, in em. */
+const ANCHO_GLIFO_TITULO = 0.75
+
+/** Result of the pure title layout: wrapped lines plus chosen size and step. */
+export interface TituloHistoria {
+  lineas: string[]
+  tamanio: number
+  paso: number
+}
+
+/**
+ * Pure, canvas-free layout for the excursion name. Starts at the maximum size
+ * and, while the wrapped block would collide with the centered SOLD OUT,
+ * shrinks the font and re-wraps with a proportionally larger character budget.
+ * At the minimum size it caps the line count to the available space and marks
+ * the cut with an ellipsis, so the drawn block NEVER overlaps SOLD OUT.
+ */
+export function escalarTitulo(nombre: string): TituloHistoria {
+  const texto = nombre.toUpperCase()
+  for (let tamanio = TAMANO_TITULO_MAXIMO; tamanio > TAMANO_TITULO_MINIMO; tamanio -= 8) {
+    const maximoCaracteres = Math.max(6, Math.floor(ANCHO_UTIL / (tamanio * ANCHO_GLIFO_TITULO)))
+    const paso = Math.round((tamanio * PASO_TITULO_MAXIMO) / TAMANO_TITULO_MAXIMO)
+    const lineas = envolverTexto(texto, maximoCaracteres)
+    if (lineas.length * paso <= ESPACIO_TITULO) {
+      return { lineas, tamanio, paso }
+    }
+  }
+  // Floor size: cap lines to the available vertical space, ellipsis on the cut.
+  const paso = Math.round((TAMANO_TITULO_MINIMO * PASO_TITULO_MAXIMO) / TAMANO_TITULO_MAXIMO)
+  const maximoLineas = Math.max(1, Math.floor(ESPACIO_TITULO / paso))
+  const maximoCaracteres = Math.max(6, Math.floor(ANCHO_UTIL / (TAMANO_TITULO_MINIMO * ANCHO_GLIFO_TITULO)))
+  const lineas = envolverTexto(texto, maximoCaracteres)
+  if (lineas.length <= maximoLineas) {
+    return { lineas, tamanio: TAMANO_TITULO_MINIMO, paso }
+  }
+  const cortadas = lineas
+    .slice(0, maximoLineas)
+    .map((linea, indice) => (indice === maximoLineas - 1 ? `${linea.trimEnd()}…` : linea))
+  return { lineas: cortadas, tamanio: TAMANO_TITULO_MINIMO, paso }
+}
+
 /**
  * Word-wraps a string into lines of at most `maxCaracteres` characters.
  * Words are never broken: a word longer than the limit gets its own line.
@@ -150,21 +201,23 @@ export async function descargarHistoria(excursion: { nombre: string; imagenFondo
   ctx.fillStyle = '#a855f7'
   ctx.fillRect((HISTORIA_ANCHO - 120) / 2, 460, 120, 8)
 
-  // Excursion name near the top: uppercase Montserrat 800, word-wrapped and
-  // measured so the widest line is proportionally shrunk into the safe area.
+  // Excursion name near the top: uppercase Montserrat 800, laid out by the
+  // pure escalarTitulo helper (wraps + shrinks so it never hits SOLD OUT),
+  // with a final measureText width check as an extra safety net.
   ctx.fillStyle = '#ffffff'
-  let tamanoNombre = 96
+  const titulo = escalarTitulo(excursion.nombre)
+  let tamanoNombre = titulo.tamanio
   ctx.font = `800 ${tamanoNombre}px ${FUENTE_NOMBRE}`
-  const lineasNombre = envolverTexto(excursion.nombre.toUpperCase(), 14)
-  const anchoMasLargo = lineasNombre.reduce((maximo, linea) => Math.max(maximo, ctx.measureText(linea).width), 0)
+  const anchoMasLargo = titulo.lineas.reduce((maximo, linea) => Math.max(maximo, ctx.measureText(linea).width), 0)
   if (anchoMasLargo > ANCHO_UTIL) {
-    tamanoNombre = Math.max(48, Math.floor(tamanoNombre * (ANCHO_UTIL / anchoMasLargo)))
+    tamanoNombre = Math.max(TAMANO_TITULO_MINIMO, Math.floor(tamanoNombre * (ANCHO_UTIL / anchoMasLargo)))
     ctx.font = `800 ${tamanoNombre}px ${FUENTE_NOMBRE}`
   }
-  let yNombre = 530
-  for (const linea of lineasNombre) {
+  const pasoNombre = Math.round((tamanoNombre * PASO_TITULO_MAXIMO) / TAMANO_TITULO_MAXIMO)
+  let yNombre = Y_TITULO
+  for (const linea of titulo.lineas) {
     ctx.fillText(linea, HISTORIA_ANCHO / 2, yNombre)
-    yNombre += 110
+    yNombre += pasoNombre
   }
 
   // Giant plain SOLD OUT centered in the middle: white Bebas Neue with a
