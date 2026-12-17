@@ -1078,7 +1078,8 @@ p {
 
 .panel-excursiones__rejilla {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(240px, 320px));
+  justify-content: center;
   gap: 0.8rem;
 }
 
@@ -1096,6 +1097,10 @@ p {
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
+  /* Instagram story format: vertical 9:16 preview per excursion. */
+  aspect-ratio: 9 / 16;
+  max-height: 640px;
+  overflow: hidden;
 }
 
 .panel-excursiones__nombre {
@@ -1133,21 +1138,19 @@ p {
   transition: width 0.3s ease;
 }
 
+/* Plain glowing letters: deliberately NO background, border or box around
+   SOLD OUT — it must read as bare text both on screen and in the export. */
 .panel-excursiones__sold-out {
   margin: 0;
-  align-self: flex-start;
-  font-size: clamp(2rem, 4vw, 2.8rem);
+  align-self: center;
+  text-align: center;
+  font-size: clamp(2.4rem, 5vw, 3.4rem);
   font-weight: 900;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #ffffff;
-  background-color: #000000;
-  border: 2px solid var(--morado);
-  border-radius: var(--radio);
-  padding: 0.25rem 0.9rem;
   line-height: 1.15;
   text-shadow: 0 0 0.5rem rgba(168, 85, 247, 0.9), 0 0 1.4rem rgba(123, 47, 247, 0.7);
-  box-shadow: 0 0 1rem rgba(168, 85, 247, 0.55), inset 0 0 0.6rem rgba(123, 47, 247, 0.35);
 }
 
 /* Card with a user-uploaded background photo: the image comes as an inline
@@ -1174,6 +1177,16 @@ p {
   flex-direction: column;
   gap: 0.55rem;
   height: 100%;
+  /* Story layout: name at top, sold-out mid, CTA + actions near the bottom. */
+  justify-content: space-between;
+}
+
+.panel-excursiones__cta {
+  margin: 0;
+  text-align: center;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #d8b4fe;
 }
 
 .panel-excursiones__acciones {

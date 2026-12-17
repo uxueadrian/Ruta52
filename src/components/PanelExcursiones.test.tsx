@@ -102,4 +102,10 @@ describe('PanelExcursiones', () => {
     expect(html).toContain('Cambiar foto')
     expect(html).toContain('Quitar foto')
   })
+
+  it('muestra el boton "Descargar historia" y el llamado a la accion en cada tarjeta', () => {
+    const html = salida([excursion({ nombre: 'Chichina' })])
+    expect(html).toContain('Descargar historia')
+    expect(html).toContain('¡Esperen próximas rutas!')
+  })
 })

@@ -1,6 +1,7 @@
 import { type ChangeEvent } from 'react'
 import { ocupacionDe } from '../domain/metrics'
 import { reducirImagen } from '../domain/imagen'
+import { CTA_HISTORIA, descargarHistoria } from '../domain/historia'
 import type { Excursion } from '../domain/types'
 
 interface Props {
@@ -82,6 +83,7 @@ export default function PanelExcursiones({ excursiones, onImagenFondo, onError }
                     SOLD OUT
                   </p>
                 ) : null}
+                <p className="panel-excursiones__cta">{CTA_HISTORIA}</p>
                 <div className="panel-excursiones__acciones">
                   <label className="panel-excursiones__accion panel-excursiones__accion--mini">
                     {conFoto ? 'Cambiar foto' : 'Cargar foto'}
@@ -110,6 +112,17 @@ export default function PanelExcursiones({ excursiones, onImagenFondo, onError }
                       Quitar foto
                     </button>
                   ) : null}
+                  <button
+                    type="button"
+                    className="panel-excursiones__accion panel-excursiones__accion--mini"
+                    onClick={() => {
+                      descargarHistoria(excursion).catch((error: unknown) => {
+                        onError?.(error instanceof Error ? error.message : String(error))
+                      })
+                    }}
+                  >
+                    Descargar historia
+                  </button>
                 </div>
               </div>
             </article>
