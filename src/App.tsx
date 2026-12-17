@@ -11,6 +11,7 @@ import ContratosPanel from './components/ContratosPanel'
 import ReventaPanel from './components/ReventaPanel'
 import GastosDiariosPanel from './components/GastosDiariosPanel'
 import AbonosFavorPanel from './components/AbonosFavorPanel'
+import PanelExcursiones from './components/PanelExcursiones'
 import { hoyISO } from './domain/fechas'
 import { descargaCsvAbonosFavor, descargasCsvExcursiones } from './domain/exportaciones'
 import { dinero, plural, slug } from './domain/formato'
@@ -381,6 +382,7 @@ function App({ vistaInicial = 'panel' as Vista }: { vistaInicial?: Vista } = {})
 
   return (
     <div className="app">
+      <PanelExcursiones excursiones={estado.excursiones} />
       <header className="app__cabecera">
         <div className="app__identidad">
           <h1 className="app__titulo">Control de Excursiones</h1>

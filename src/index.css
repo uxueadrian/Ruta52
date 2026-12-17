@@ -16,6 +16,9 @@
   --aviso: #7a4b06;
   --aviso-suave: #fdf1dc;
   --enfoque: #14507d;
+  --morado: #a855f7;
+  --morado-claro: #d8b4fe;
+  --morado-oscuro: #7b2ff7;
   --radio: 8px;
   --sombra: 0 1px 2px rgba(16, 24, 40, 0.08);
   --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -51,6 +54,9 @@
     --aviso: #f0c67c;
     --aviso-suave: #33280f;
     --enfoque: #6fb2ee;
+    --morado: #a855f7;
+    --morado-claro: #d8b4fe;
+    --morado-oscuro: #7b2ff7;
     --sombra: 0 1px 2px rgba(0, 0, 0, 0.5);
   }
 }
@@ -1056,4 +1062,90 @@ p {
   .punto--mas {
     display: block;
   }
+}
+
+/* Panel de ocupación por excursión */
+/* Self-contained dark panel: it forces its own black background, white text and
+   purple accents in both light and dark app themes, so it always looks the same. */
+.panel-excursiones {
+  background-color: #0a0a0f;
+  color: #ffffff;
+  padding: 1rem 1.2rem 1.2rem;
+  border: 1px solid var(--morado-oscuro);
+  border-radius: var(--radio);
+  box-shadow: 0 0 1.2rem rgba(123, 47, 247, 0.35);
+}
+
+.panel-excursiones__rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.8rem;
+}
+
+.panel-excursiones__vacio {
+  margin: 0;
+  color: #c9c9d6;
+  font-size: 0.95rem;
+}
+
+.panel-excursiones__tarjeta {
+  background: linear-gradient(160deg, #131318 0%, #0a0a0f 70%);
+  border: 1px solid var(--morado-oscuro);
+  border-radius: var(--radio);
+  padding: 0.9rem 1rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.panel-excursiones__nombre {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--morado-claro);
+  overflow-wrap: anywhere;
+}
+
+.panel-excursiones__conteo {
+  margin: 0;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+}
+
+.panel-excursiones__conteo--vacio {
+  color: #9a9aab;
+  font-style: italic;
+}
+
+.panel-excursiones__barra {
+  height: 0.55rem;
+  border-radius: 999px;
+  background-color: #23232e;
+  border: 1px solid var(--morado-oscuro);
+  overflow: hidden;
+}
+
+.panel-excursiones__barra__relleno {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--morado-oscuro) 0%, var(--morado) 100%);
+  transition: width 0.3s ease;
+}
+
+.panel-excursiones__sold-out {
+  margin: 0;
+  align-self: flex-start;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background-color: #000000;
+  border: 2px solid var(--morado);
+  border-radius: var(--radio);
+  padding: 0.25rem 0.9rem;
+  line-height: 1.15;
+  text-shadow: 0 0 0.5rem rgba(168, 85, 247, 0.9), 0 0 1.4rem rgba(123, 47, 247, 0.7);
+  box-shadow: 0 0 1rem rgba(168, 85, 247, 0.55), inset 0 0 0.6rem rgba(123, 47, 247, 0.35);
 }
