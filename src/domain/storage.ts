@@ -233,6 +233,13 @@ function sanearAbonoFuturo(bruto: unknown, contexto: string): AbonoFuturo | null
   }
 }
 
+/** Longest data URL we accept as an excursion background photo (~700 KB chars). */
+const MAX_LARGO_IMAGEN_FONDO = 700_000
+
+function esImagenFondoValida(valor: unknown): boolean {
+  return typeof valor === 'string' && valor.startsWith('data:image/') && valor.length <= MAX_LARGO_IMAGEN_FONDO
+}
+
 function sanearExcursion(bruto: unknown, posicion: number): Excursion {
   if (!esRegistro(bruto)) {
     throw new ErrorDeFormato(`La excursión ${posicion + 1} del archivo no es válida.`)
@@ -267,6 +274,9 @@ function sanearExcursion(bruto: unknown, posicion: number): Excursion {
     // A seat count, not money: always a non-negative integer. Absent field (old
     // backups) reads as 0, meaning "not configured yet".
     capacidadTransporte: Math.max(0, Math.floor(leerMontoObligatorio(bruto.capacidadTransporte, 0))),
+    // Background photo: kept only when it is a data:image/... string small
+    // enough for localStorage. Anything else (old backups, garbage) is dropped.
+    ...(esImagenFondoValida(bruto.imagenFondo) ? { imagenFondo: bruto.imagenFondo as string } : {}),
     pasajeros,
     egresos,
   }

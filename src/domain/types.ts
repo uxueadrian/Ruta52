@@ -42,6 +42,11 @@ export interface Excursion {
   otrosGastos: number
   /** How many passengers fit in the transport. 0 means "not configured yet". */
   capacidadTransporte: number
+  /**
+   * Optional card background photo as a JPEG data URL (scaled down on upload).
+   * Omitted when the excursion has no photo.
+   */
+  imagenFondo?: string
   pasajeros: Pasajero[]
   egresos: Egreso[]
 }

@@ -30,7 +30,7 @@ function excursion(campos: Partial<Excursion> & Pick<Excursion, 'nombre'>): Excu
 }
 
 function salida(excursiones: Excursion[]): string {
-  return renderToStaticMarkup(<PanelExcursiones excursiones={excursiones} />)
+  return renderToStaticMarkup(<PanelExcursiones excursiones={excursiones} onImagenFondo={() => {}} />)
 }
 
 describe('PanelExcursiones', () => {
@@ -73,5 +73,33 @@ describe('PanelExcursiones', () => {
   it('muestra el estado vacio sin excursiones', () => {
     const html = salida([])
     expect(html).toContain('Sin excursiones todavía')
+  })
+
+  it('renderiza el fondo con foto y el velo cuando la excursion tiene imagenFondo', () => {
+    const imagen = 'data:image/jpeg;base64,QUJD'
+    const html = salida([excursion({ nombre: 'Chichina', imagenFondo: imagen })])
+    expect(html).toContain('panel-excursiones__tarjeta--con-foto')
+    expect(html).toContain('background-image')
+    expect(html).toContain('data:image/jpeg;base64,QUJD')
+    expect(html).toContain('panel-excursiones__velo')
+  })
+
+  it('no pinta fondo ni velo cuando la excursion no tiene imagenFondo', () => {
+    const html = salida([excursion({ nombre: 'Chichina' })])
+    expect(html).not.toContain('panel-excursiones__tarjeta--con-foto')
+    expect(html).not.toContain('background-image')
+    expect(html).not.toContain('panel-excursiones__velo')
+  })
+
+  it('muestra "Cargar foto" y no "Quitar foto" sin imagen', () => {
+    const html = salida([excursion({ nombre: 'Chichina' })])
+    expect(html).toContain('Cargar foto')
+    expect(html).not.toContain('Quitar foto')
+  })
+
+  it('muestra "Cambiar foto" y "Quitar foto" con imagen', () => {
+    const html = salida([excursion({ nombre: 'Chichina', imagenFondo: 'data:image/png;base64,QUJD' })])
+    expect(html).toContain('Cambiar foto')
+    expect(html).toContain('Quitar foto')
   })
 })

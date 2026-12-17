@@ -204,6 +204,17 @@ function App({ vistaInicial = 'panel' as Vista }: { vistaInicial?: Vista } = {})
     }))
   }
 
+  // imagen === null removes the optional field entirely (same shape sanear
+  // produces for excursions without a photo).
+  function asignarImagenFondo(id: string, imagen: string | null): void {
+    setEstado((actual) => ({
+      ...actual,
+      excursiones: actual.excursiones.map((e) =>
+        e.id === id ? { ...e, imagenFondo: imagen === null ? undefined : imagen } : e,
+      ),
+    }))
+  }
+
   function eliminarExcursion(id: string): void {
     setEstado((actual) => sinExcursion(actual, id, excursionNueva(1)))
     setAviso(null)
@@ -382,7 +393,6 @@ function App({ vistaInicial = 'panel' as Vista }: { vistaInicial?: Vista } = {})
 
   return (
     <div className="app">
-      <PanelExcursiones excursiones={estado.excursiones} />
       <header className="app__cabecera">
         <div className="app__identidad">
           <h1 className="app__titulo">Control de Excursiones</h1>
@@ -523,6 +533,11 @@ function App({ vistaInicial = 'panel' as Vista }: { vistaInicial?: Vista } = {})
           />
 
           <main className="app__contenido">
+            <PanelExcursiones
+              excursiones={estado.excursiones}
+              onImagenFondo={asignarImagenFondo}
+              onError={(m) => setAviso({ texto: m, tono: 'error' })}
+            />
             <ResumenFinanciero resumen={resumen} cobertura={cobertura} costoTransporte={activa.costoTransporte} />
             <ParametrosPanel key={activa.id} excursion={activa} onCambiar={actualizarActiva} />
             <EgresosPanel key={activa.id} excursion={activa} resumen={resumen} hoy={hoy} onAgregar={agregarEgreso} onQuitar={quitarEgreso} />

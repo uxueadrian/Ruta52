@@ -282,6 +282,32 @@ describe('sanear', () => {
     expect(estado.excursiones[0].capacidadTransporte).toBe(14)
     expect(estado.excursiones[1].capacidadTransporte).toBe(0)
   })
+
+  it('preserves a valid imagenFondo data URL', () => {
+    const imagen = 'data:image/jpeg;base64,QUJD'
+    const estado = sanear({
+      ...RESPALDO,
+      excursiones: [{ ...RESPALDO.excursiones[0], imagenFondo: imagen }],
+    })
+    expect(estado.excursiones[0].imagenFondo).toBe(imagen)
+  })
+
+  it('drops an invalid imagenFondo (wrong prefix, not a string, or too long)', () => {
+    const demasiadoLarga = 'data:image/jpeg;base64,' + 'A'.repeat(700_001)
+    const estado = sanear({
+      ...RESPALDO,
+      excursiones: [
+        { ...RESPALDO.excursiones[0], id: 'e-otra', imagenFondo: 'https://example.com/foto.jpg' },
+        { ...RESPALDO.excursiones[0], id: 'e-nostr', imagenFondo: 42 },
+        { ...RESPALDO.excursiones[0], id: 'e-larga', imagenFondo: demasiadoLarga },
+        { ...RESPALDO.excursiones[0], id: 'e-ok' },
+      ],
+    })
+    expect(estado.excursiones[0]).not.toHaveProperty('imagenFondo')
+    expect(estado.excursiones[1]).not.toHaveProperty('imagenFondo')
+    expect(estado.excursiones[2]).not.toHaveProperty('imagenFondo')
+    expect(estado.excursiones[3]).not.toHaveProperty('imagenFondo')
+  })
 })
 describe('abonos a favor', () => {
   it('backfills abonosFuturos as an empty list for old backups', () => {
