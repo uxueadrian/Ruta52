@@ -1,3 +1,5 @@
+import { esFechaValida } from './fechas'
+import { fechaCorta } from './formato'
 import { anticipoDe, ocupacionDe, pagadoDe, precioDePasajero } from './metrics'
 import type { Excursion } from './types'
 
@@ -19,7 +21,9 @@ function finito(bruto: unknown): number {
  * any other money figure — the staff is not supposed to see what anyone paid,
  * so not even the excursion's price may appear in the header. The only
  * payment-related signals allowed are the payment states (Liquidado /
- * Anticipo entregado / Anticipo pendiente), never any amount. A free passenger
+ * Anticipo entregado / Anticipo pendiente) and, for pending passengers, the
+ * date the owner expects their anticipo (so staff can help remind them) —
+ * never any amount. A free passenger
  * (effective total 0, i.e. the owner's guide) is reported as Liquidado — the
  * same state the on-screen table shows — so staff never chase money from them.
  * Each passenger is judged against their OWN anticipo (personal override, else the
@@ -81,7 +85,20 @@ export function listaStaffTxt(excursion: Excursion): string {
     if (total <= 0 || pagado >= total) {
       segmentos.push('Liquidado')
     } else if (anticipo > 0) {
-      segmentos.push(pagado >= anticipo ? 'Anticipo entregado' : 'Anticipo pendiente')
+      if (pagado >= anticipo) {
+        segmentos.push('Anticipo entregado')
+      } else {
+        segmentos.push('Anticipo pendiente')
+        // The staff helps remind passengers when their anticipo is due, so a
+        // pending passenger may carry the date the owner expects it. It is a
+        // date, never an amount, and it disappears once the anticipo is in or
+        // the passenger is settled. Defensive: like the rest of this report it
+        // may run on untrusted data, so only a real ISO date is printed.
+        const estimada = texto(pasajero.fechaAnticipoEstimada)
+        if (esFechaValida(estimada)) {
+          segmentos.push(`Anticipo estimado: ${fechaCorta(estimada)}`)
+        }
+      }
     }
     items.push(`${numero}. ${segmentos.join(SEPARADOR)}`)
   }

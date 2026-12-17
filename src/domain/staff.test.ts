@@ -271,4 +271,44 @@ describe('listaStaffTxt', () => {
     expect(txt).toContain('Anticipo pendiente')
     expect(txt).not.toContain('350')
   })
+
+  it('shows the estimated anticipo date for pending passengers so staff can remind them', () => {
+    const e = excursion({
+      anticipoRequerido: 350,
+      pasajeros: [
+        pasajero('Ana López', { fechaAnticipoEstimada: '2026-12-20' }),
+        // Nothing estimated for Beto: no date segment at all.
+        pasajero('Beto Ruiz'),
+      ],
+    })
+    const lineas = listaStaffTxt(e).split('\r\n')
+    expect(lineas).toContain('1. Ana López — Anticipo pendiente — Anticipo estimado: 20/12/2026')
+    expect(lineas).toContain('2. Beto Ruiz — Anticipo pendiente')
+  })
+
+  it('never shows the estimated date once the anticipo is in or the passenger is settled', () => {
+    const e = excursion({
+      anticipoRequerido: 350,
+      pasajeros: [
+        // Anticipo already covered: the date is useless for staff.
+        pasajero('Ana López', { fechaAnticipoEstimada: '2026-12-20', abonos: [{ id: 'a1', monto: 350, fecha: '2026-03-01' }] }),
+        // Paid in full: settled, no reminder either.
+        pasajero('Beto Ruiz', { fechaAnticipoEstimada: '2026-12-25', abonos: [{ id: 'a2', monto: 675, fecha: '2026-03-01' }] }),
+      ],
+    })
+    const lineas = listaStaffTxt(e).split('\r\n')
+    expect(lineas).toContain('1. Ana López — Anticipo entregado')
+    expect(lineas).toContain('2. Beto Ruiz — Liquidado')
+    expect(lineas.filter((l) => l.includes('estimado'))).toEqual([])
+  })
+
+  it('drops a malformed estimated date instead of printing garbage', () => {
+    const e = excursion({
+      anticipoRequerido: 350,
+      pasajeros: [pasajero('Ana López', { fechaAnticipoEstimada: 'not-a-date' })],
+    })
+    const txt = listaStaffTxt(e)
+    expect(txt).toContain('1. Ana López — Anticipo pendiente')
+    expect(txt).not.toContain('estimado')
+  })
 })
